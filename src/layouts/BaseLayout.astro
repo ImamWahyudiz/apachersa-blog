@@ -1,0 +1,161 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/prose.css';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { homeHref, UI, type Lang } from '../lib/i18n';
+import { SITE } from '../site.config';
+
+interface Props {
+  title: string;
+  description?: string;
+  wide?: boolean;
+  lang?: Lang;
+  altHref?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: Date;
+  tags?: string[];
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  title,
+  description = SITE.description,
+  wide = false,
+  lang = 'en',
+  altHref,
+  ogType = 'website',
+  publishedTime,
+  tags = [],
+  jsonLd,
+} = Astro.props;
+
+const t = UI[lang];
+const otherLangHref = altHref ?? homeHref(lang === 'en' ? 'id' : 'en');
+const siteOrigin = (Astro.site?.toString() ?? SITE.url).replace(/\/$/, '');
+const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
+const enPath = lang === 'en' ? Astro.url.pathname : otherLangHref;
+const idPath = lang === 'id' ? Astro.url.pathname : otherLangHref;
+const enUrl = new URL(enPath, siteOrigin).toString();
+const idUrl = new URL(idPath, siteOrigin).toString();
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#070b14" />
+
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="id" href={idUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <link rel="sitemap" href="/sitemap.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={lang === 'id' ? 'id_ID' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'id' ? 'en_US' : 'id_ID'} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+    {tags.map((tag) => <meta property="article:tag" content={tag} />)}
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    />
+
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          const theme = saved === 'light' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = theme;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f8fc' : '#070b14');
+        } catch {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <slot name="top" />
+
+    <header class="site-header">
+      <div class:list={['container', wide && 'container--wide', 'site-header__inner']}>
+        <a href={homeHref(lang)} class="site-brand">
+          <span>{SITE.title}</span>
+        </a>
+
+        <nav class="site-nav" aria-label={lang === 'id' ? 'Navigasi utama' : 'Main navigation'}>
+          {
+            SITE.profileUrl && (
+              <a href={SITE.profileUrl} class="nav-link" target="_blank" rel="noopener noreferrer">
+                Profile ↗
+              </a>
+            )
+          }
+          <a
+            href={otherLangHref}
+            class="nav-link lang-switch"
+            aria-label={lang === 'en' ? 'Ganti ke Bahasa Indonesia' : 'Switch to English'}
+            title={lang === 'en' ? 'Bahasa Indonesia' : 'English'}
+          >
+            {lang === 'en' ? 'ID' : 'EN'}
+          </a>
+          <ThemeToggle lang={lang} />
+        </nav>
+      </div>
+    </header>
+
+    <main class:list={['site-main', 'container', wide && 'container--wide']}>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class:list={['container', wide && 'container--wide', 'site-footer__inner']}>
+        <span>© {new Date().getFullYear()} {SITE.author}</span>
+        <div class="site-nav">
+          <a href={homeHref(lang)}>{t.navPosts}</a>
+          {
+            SITE.profileUrl && (
+              <a href={SITE.profileUrl} target="_blank" rel="noopener noreferrer">
+                Profile ↗
+              </a>
+            )
+          }
+          {
+            SITE.githubUrl && (
+              <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">
+                GitHub ↗
+              </a>
+            )
+          }
+          {
+            SITE.devtoUrl && (
+              <a href={SITE.devtoUrl} target="_blank" rel="noopener noreferrer">
+                dev.to ↗
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

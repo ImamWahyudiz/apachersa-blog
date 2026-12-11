@@ -1,0 +1,231 @@
+---
+import { UI, type Lang } from '../lib/i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  date: Date;
+  tags: string[];
+  href: string;
+  source?: string;
+  readingMinutes?: number;
+  image?: string;
+  lang?: Lang;
+}
+
+const { title, description, date, tags, href, source = '', readingMinutes, image, lang = 'en' } = Astro.props;
+const external = !!source;
+const t = UI[lang];
+---
+<article class="post-row">
+  <a href={href} class="post-row__link" {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+    <div class="post-row__meta">
+      <time datetime={date.toISOString()}>
+        {date.toLocaleDateString(t.dateLocale, { dateStyle: 'long' })}
+      </time>
+      {readingMinutes && <span class="meta-sep">·</span>}
+      {readingMinutes && <span>{t.minRead(readingMinutes)}</span>}
+      <span class="meta-sep">·</span>
+      <span class:list={['source-badge', external && 'source-badge--ext']}>
+        {external ? `${source} ↗` : t.localBadge}
+      </span>
+    </div>
+
+    <div class="post-row__main">
+      <h2 class="post-row__title">{title}</h2>
+      <p class="post-row__desc">{description}</p>
+      {
+        tags.length > 0 && (
+          <div class="post-row__tags">
+            {tags.slice(0, 4).map((t) => (
+              <span class="pill">#{t}</span>
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    <div class="post-row__aside">
+      {
+        image && (
+          <img
+            src={image}
+            alt=""
+            class="post-row__thumb"
+            loading="lazy"
+            decoding="async"
+          />
+        )
+      }
+      <span class="post-row__arrow" aria-hidden="true">{external ? '↗' : '→'}</span>
+    </div>
+  </a>
+</article>
+
+<style>
+  .post-row {
+    border-bottom: 1px solid var(--faint);
+  }
+
+  .post-row:first-child {
+    border-top: 1px solid var(--faint);
+  }
+
+  .post-row__link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem 1.25rem;
+    padding: 1.35rem 0.9rem;
+    margin-inline: -0.9rem;
+    border-radius: 10px;
+    transition: background-color 180ms ease;
+  }
+
+  .post-row__link:hover {
+    background: var(--bg-hover);
+  }
+
+  .post-row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .meta-sep {
+    opacity: 0.45;
+  }
+
+  .source-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--muted);
+  }
+
+  .source-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cyan);
+  }
+
+  .source-badge--ext {
+    color: var(--violet);
+  }
+
+  .source-badge--ext::before {
+    background: var(--violet);
+  }
+
+  .post-row__main {
+    min-width: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .post-row__title {
+    font-size: clamp(1.12rem, 1rem + 0.35vw, 1.28rem);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+    color: var(--ink-heading);
+    transition: color 180ms ease;
+  }
+
+  .post-row__link:hover .post-row__title {
+    color: var(--cyan);
+  }
+
+  .post-row__desc {
+    max-width: 68ch;
+    color: var(--muted);
+    font-size: 0.94rem;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .post-row__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.25rem;
+  }
+
+  .post-row__aside {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .post-row__thumb {
+    display: block;
+    width: 100%;
+    max-width: 16rem;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--faint);
+    background: var(--bg-elevated);
+  }
+
+  .post-row__arrow {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    color: var(--muted);
+    transition: transform 180ms ease, color 180ms ease;
+  }
+
+  .post-row__link:hover .post-row__arrow {
+    color: var(--cyan);
+    transform: translateX(3px);
+  }
+
+  @media (min-width: 860px) {
+    .post-row__link {
+      grid-template-columns: 9.5rem minmax(0, 1fr) 14rem;
+      align-items: center;
+      padding: 1.5rem 1rem;
+      margin-inline: -1rem;
+    }
+
+    .post-row__meta {
+      flex-direction: column;
+      align-items: flex-start;
+      align-self: start;
+      gap: 0.3rem;
+      padding-top: 0.2rem;
+    }
+
+    .meta-sep {
+      display: none;
+    }
+
+    .post-row__aside {
+      display: grid;
+      grid-template-columns: 11.5rem 1.25rem;
+      align-items: center;
+      justify-content: end;
+      gap: 0.85rem;
+    }
+
+    .post-row__thumb {
+      grid-column: 1;
+      width: 11.5rem;
+      max-width: none;
+    }
+
+    .post-row__arrow {
+      grid-column: 2;
+      text-align: right;
+    }
+  }
+</style>

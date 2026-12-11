@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import PostView from '../../components/PostView.astro';
+import { resolvePostsForLang } from '../../lib/i18n';
+
+export async function getStaticPaths() {
+  return resolvePostsForLang(await getCollection('posts'), 'en').map(({ slug, entry }) => ({
+    params: { id: slug },
+    props: { post: entry, slug },
+  }));
+}
+
+const { post, slug } = Astro.props;
+---
+<PostView post={post} slug={slug} lang="en" />

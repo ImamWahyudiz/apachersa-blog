@@ -1,0 +1,226 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TableOfContents from './TableOfContents.astro';
+import { homeHref, postHref, UI, type Lang } from '../lib/i18n';
+import { estimateReadingTime } from '../lib/reading-time';
+import { SITE } from '../site.config';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  slug: string;
+  lang: Lang;
+}
+
+const { post, slug, lang } = Astro.props;
+const t = UI[lang];
+const { Content, headings } = await render(post);
+const readingMinutes = estimateReadingTime(post.body);
+const hasToc = headings.some((h) => h.depth === 2 || h.depth === 3);
+const altHref = postHref(slug, lang === 'en' ? 'id' : 'en');
+const siteOrigin = (Astro.site?.toString() ?? SITE.url).replace(/\/$/, '');
+const postUrl = new URL(postHref(slug, lang), siteOrigin).toString();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date.toISOString(),
+  url: postUrl,
+  inLanguage: lang,
+  keywords: post.data.tags.join(', '),
+  author: { '@type': 'Person', name: SITE.author, url: SITE.profileUrl },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
+};
+---
+<BaseLayout
+  title={`${post.data.title} — ${SITE.title}`}
+  description={post.data.description}
+  wide={true}
+  lang={lang}
+  altHref={altHref}
+  ogType="article"
+  publishedTime={post.data.date}
+  tags={post.data.tags}
+  jsonLd={jsonLd}
+>
+  <div id="reading-progress" class="reading-progress" slot="top" aria-hidden="true"></div>
+
+  <div class:list={['article-layout', !hasToc && 'article-layout--single']}>
+    <div class="article-main">
+      <a href={homeHref(lang)} class="back-link">{t.allPosts}</a>
+
+      <header class="article-header">
+        <div class="article-meta">
+          <time datetime={post.data.date.toISOString()}>
+            {post.data.date.toLocaleDateString(t.dateLocale, { dateStyle: 'long' })}
+          </time>
+          <span class="meta-sep">·</span>
+          <span>{t.minRead(readingMinutes)}</span>
+        </div>
+
+        <h1>{post.data.title}</h1>
+        <p class="article-lead">{post.data.description}</p>
+
+        {
+          post.data.tags.length > 0 && (
+            <div class="article-tags">
+              {post.data.tags.map((tag) => (
+                <span class="pill">#{tag}</span>
+              ))}
+            </div>
+          )
+        }
+      </header>
+
+      <TableOfContents headings={headings} variant="mobile" lang={lang} />
+
+      <article class="prose" data-reading-target>
+        <Content />
+      </article>
+    </div>
+
+    <TableOfContents headings={headings} variant="desktop" lang={lang} />
+  </div>
+</BaseLayout>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--cyan), var(--violet));
+    transform-origin: left center;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  .article-main {
+    min-width: 0;
+    padding: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 3.5vw, 3rem);
+    background: var(--surface);
+    border: 1px solid var(--faint);
+    border-radius: 16px;
+  }
+
+  @media (max-width: 640px) {
+    .article-main {
+      margin-inline: calc(-1 * clamp(0.75rem, 1.5vw, 1.25rem));
+      border-inline: 0;
+      border-radius: 0;
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .article-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(13.5rem, 16rem);
+      gap: 1rem;
+    }
+
+    .article-layout--single {
+      grid-template-columns: minmax(0, 62rem);
+      justify-content: center;
+    }
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 1.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    transition: color 180ms ease;
+  }
+
+  .back-link:hover {
+    color: var(--cyan);
+  }
+
+  .article-header {
+    max-width: 58rem;
+    padding-bottom: 1.75rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--faint);
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .meta-sep {
+    opacity: 0.45;
+  }
+
+  .article-header h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(1.85rem, 1.45rem + 1.5vw, 2.55rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--ink-heading);
+  }
+
+  .article-lead {
+    margin-top: 0.85rem;
+    font-size: 1.08rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1.1rem;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const bar = document.getElementById('reading-progress');
+    const target = document.querySelector('[data-reading-target]');
+    if (!bar || !target) return;
+
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const rect = target.getBoundingClientRect();
+      const total = target.offsetHeight - window.innerHeight * 0.6;
+      if (total <= 0) {
+        bar.style.transform = 'scaleX(1)';
+        return;
+      }
+      const passed = -rect.top + window.innerHeight * 0.25;
+      const progress = Math.min(1, Math.max(0, passed / total));
+      bar.style.transform = `scaleX(${progress})`;
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
+  })();
+</script>

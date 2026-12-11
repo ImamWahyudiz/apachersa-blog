@@ -1,0 +1,56 @@
+/* Design tokens — dark-first palette adapted from profilepage for long-form reading */
+:root {
+  color-scheme: dark;
+  --bg: #04070e;
+  --surface: #0b1120;
+  --bg-elevated: #121b2f;
+  --bg-header: #04070e;
+  --bg-hover: rgba(0, 242, 254, 0.04);
+
+  --ink-heading: #eef4ff;
+  --ink: #cfd9ec;
+  --muted: #8292b5;
+  --faint: #1c2742;
+  --line-strong: rgba(148, 163, 184, 0.28);
+
+  --cyan: #00f2fe;
+  --link: #4be8f8;
+  --violet: #a855f7;
+
+  --nebula-1: rgba(168, 85, 247, 0.06);
+  --nebula-2: rgba(0, 242, 254, 0.045);
+  --selection-bg: rgba(0, 242, 254, 0.26);
+  --focus-ring: 0 0 0 2px var(--cyan), 0 0 0 5px rgba(0, 242, 254, 0.18);
+
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --measure: 72ch;
+  --container-max: 100%;
+  --container-wide: 100%;
+  --header-h: 4rem;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #eaeef5;
+  --surface: #ffffff;
+  --bg-elevated: #f1f4f9;
+  --bg-header: #eaeef5;
+  --bg-hover: rgba(2, 132, 199, 0.05);
+
+  --ink-heading: #0f172a;
+  --ink: #293548;
+  --muted: #5a6a85;
+  --faint: #dce3f0;
+  --line-strong: rgba(15, 23, 42, 0.2);
+
+  --cyan: #0284c7;
+  --link: #0369a1;
+  --violet: #7c3aed;
+
+  --nebula-1: rgba(124, 58, 237, 0.035);
+  --nebula-2: rgba(2, 132, 199, 0.03);
+  --selection-bg: rgba(2, 132, 199, 0.18);
+  --focus-ring: 0 0 0 2px var(--cyan), 0 0 0 5px rgba(2, 132, 199, 0.18);
+}

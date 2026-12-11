@@ -1,0 +1,127 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from './PostCard.astro';
+import { homeHref, postHref, resolvePostsForLang, UI, type Lang } from '../lib/i18n';
+import { estimateReadingTime } from '../lib/reading-time';
+import { SITE } from '../site.config';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = UI[lang];
+
+const assetImages = import.meta.glob<{ default: { src: string } }>('/src/assets/**/*', { eager: true });
+
+function extractFirstImage(body: string | undefined): string | undefined {
+  if (!body) return undefined;
+  const imgRe = /!\[[^\]]*\]\(([^)\s"]+)(?:\s+"[^"]*")?\)/g;
+  for (const match of body.matchAll(imgRe)) {
+    const raw = match[1]?.trim();
+    if (!raw || /\.(mp4|webm|ogg)(?:[?#].*)?$/i.test(raw)) continue;
+    if (/^(https?:)?\/\//i.test(raw) || raw.startsWith('/')) return raw;
+    const normalized = raw.replace(/^(?:\.\.\/)+/, '/src/').replace(/^\.\//, '/src/');
+    const resolved = assetImages[normalized]?.default?.src;
+    if (resolved) return resolved;
+  }
+  return undefined;
+}
+
+const own = resolvePostsForLang(await getCollection('posts'), lang).map(({ slug, entry }) => ({
+  ...entry.data,
+  href: postHref(slug, lang),
+  source: '',
+  readingMinutes: estimateReadingTime(entry.body),
+  image: extractFirstImage(entry.body),
+}));
+
+const ext = (await getCollection('external')).map((p) => ({
+  ...p.data,
+  href: p.data.url,
+}));
+
+const all = [...own, ...ext].sort((a, b) => b.date.getTime() - a.date.getTime());
+const altHref = homeHref(lang === 'en' ? 'id' : 'en');
+const siteOrigin = (Astro.site?.toString() ?? SITE.url).replace(/\/$/, '');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: SITE.title,
+  description: t.description,
+  url: new URL(homeHref(lang), siteOrigin).toString(),
+  inLanguage: lang,
+  author: { '@type': 'Person', name: SITE.author, url: SITE.profileUrl },
+};
+---
+<BaseLayout title={SITE.title} description={t.description} wide={true} lang={lang} altHref={altHref} jsonLd={jsonLd}>
+  <section class="intro">
+    <div class="intro__copy">
+      <h1>{SITE.title}</h1>
+      <p class="lead">{t.description}</p>
+    </div>
+
+    <div class="intro__stats" aria-label={lang === 'id' ? 'Jumlah tulisan' : 'Post count'}>
+      <span>{t.postsCount(all.length)}</span>
+    </div>
+  </section>
+
+  <section class="post-list" aria-label={t.navPosts}>
+    {
+      all.length > 0 ? (
+        all.map((p) => <PostCard {...p} lang={lang} />)
+      ) : (
+        <p class="empty">{t.empty}</p>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 2rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .intro h1 {
+    font-size: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--ink-heading);
+  }
+
+  .lead {
+    margin-top: 0.75rem;
+    max-width: 60ch;
+    font-size: 1.04rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .intro__stats {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--faint);
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .empty {
+    padding-block: 2rem;
+    border-top: 1px solid var(--faint);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+</style>

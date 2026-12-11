@@ -1,0 +1,219 @@
+---
+import { UI, type Lang } from '../lib/i18n';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+  variant?: 'desktop' | 'mobile';
+  lang?: Lang;
+}
+
+const { headings, variant = 'desktop', lang = 'en' } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const t = UI[lang];
+---
+{
+  items.length > 0 && variant === 'desktop' && (
+    <aside class="toc-desktop" aria-label={t.toc}>
+      <p class="toc-title">{t.toc}</p>
+      <nav class="toc-nav">
+        <ul>
+          {items.map((h) => (
+            <li class:list={['toc-item', h.depth === 3 && 'toc-item--sub']}>
+              <a href={`#${h.slug}`} class="toc-link" data-toc-link={h.slug}>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+  )
+}
+
+{
+  items.length > 0 && variant === 'mobile' && (
+    <details class="toc-mobile">
+      <summary class="toc-mobile__summary">
+        <span>{t.toc}</span>
+        <span class="toc-mobile__count">{t.sections(items.length)}</span>
+      </summary>
+      <nav class="toc-nav" aria-label={t.toc}>
+        <ul>
+          {items.map((h) => (
+            <li class:list={['toc-item', h.depth === 3 && 'toc-item--sub']}>
+              <a href={`#${h.slug}`} class="toc-link" data-toc-link={h.slug}>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  )
+}
+
+<style>
+  .toc-title {
+    margin-bottom: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .toc-nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--faint);
+  }
+
+  .toc-item {
+    margin: 0;
+  }
+
+  .toc-link {
+    display: block;
+    padding: 0.36rem 0 0.36rem 0.9rem;
+    margin-left: -1px;
+    border-left: 2px solid transparent;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: var(--muted);
+    transition: color 160ms ease, border-color 160ms ease;
+  }
+
+  .toc-item--sub .toc-link {
+    padding-left: 1.65rem;
+    font-size: 0.8rem;
+  }
+
+  .toc-link:hover {
+    color: var(--ink-heading);
+  }
+
+  .toc-link.is-active {
+    color: var(--cyan);
+    border-left-color: var(--cyan);
+    font-weight: 500;
+  }
+
+  .toc-desktop {
+    display: none;
+  }
+
+  .toc-mobile {
+    margin-bottom: 2rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--faint);
+    border-radius: 10px;
+    background: var(--bg-elevated);
+  }
+
+  .toc-mobile__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-heading);
+    list-style: none;
+  }
+
+  .toc-mobile__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .toc-mobile__count {
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .toc-mobile .toc-nav {
+    margin-top: 0.85rem;
+  }
+
+  @media (min-width: 1080px) {
+    .toc-mobile {
+      display: none;
+    }
+
+    .toc-desktop {
+      display: block;
+      position: sticky;
+      top: calc(var(--header-h) + 1.25rem);
+      align-self: start;
+      max-height: calc(100vh - var(--header-h) - 2.5rem);
+      overflow-y: auto;
+      padding: 1.25rem 1.35rem;
+      background: var(--surface);
+      border: 1px solid var(--faint);
+      border-radius: 16px;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    if (window.__tocScrollspyInitialized) return;
+    window.__tocScrollspyInitialized = true;
+
+    const init = () => {
+      const headings = Array.from(document.querySelectorAll('article.prose h2[id], article.prose h3[id]'));
+      const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+      if (!headings.length || !links.length) return;
+
+      let activeId = null;
+      const setActive = (id) => {
+        if (id === activeId) return;
+        activeId = id;
+        for (const link of links) {
+          link.classList.toggle('is-active', link.getAttribute('data-toc-link') === id);
+        }
+      };
+
+      let ticking = false;
+      const updateActive = () => {
+        ticking = false;
+        const offset = 110;
+        let currentId = headings[0].id;
+        for (const h of headings) {
+          if (h.getBoundingClientRect().top <= offset) {
+            currentId = h.id;
+          } else {
+            break;
+          }
+        }
+        setActive(currentId);
+      };
+
+      const onScroll = () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateActive);
+        }
+      };
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      updateActive();
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init, { once: true });
+    } else {
+      init();
+    }
+  })();
+</script>

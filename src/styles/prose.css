@@ -1,0 +1,253 @@
+/* Long-form prose typography & media breakout */
+.prose {
+  max-width: 100%;
+  font-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+  line-height: 1.75;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.prose > p,
+.prose > ul,
+.prose > ol,
+.prose > blockquote,
+.prose > h2,
+.prose > h3,
+.prose > h4,
+.prose > hr {
+  max-width: var(--measure);
+}
+
+.prose > * + * {
+  margin-top: 1.35em;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  color: var(--ink-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  scroll-margin-top: calc(var(--header-h) + 1.5rem);
+}
+
+.prose h2 {
+  margin-top: 2.5em;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--faint);
+  font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.6rem);
+}
+
+.prose h3 {
+  margin-top: 2em;
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+}
+
+.prose h4 {
+  margin-top: 1.6em;
+  font-size: 1rem;
+}
+
+.prose p {
+  color: var(--ink);
+}
+
+.prose strong {
+  color: var(--ink-heading);
+  font-weight: 600;
+}
+
+.prose a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--link) 42%, transparent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color 180ms ease, text-decoration-color 180ms ease;
+}
+
+.prose a:hover {
+  color: var(--cyan);
+  text-decoration-color: var(--cyan);
+}
+
+.prose a.external-link::after {
+  content: ' ↗';
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+  opacity: 0.75;
+}
+
+/* Lists */
+.prose ul,
+.prose ol {
+  margin-block: 1.25em;
+  padding-left: 1.4rem;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-top: 0.45em;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+/* Blockquote / Callout */
+.prose blockquote {
+  margin-inline: 0;
+  padding: 0.9rem 1.25rem;
+  background: var(--bg-elevated);
+  border-left: 2px solid var(--violet);
+  border-radius: 0 8px 8px 0;
+  color: var(--ink);
+}
+
+.prose blockquote > :first-child {
+  margin-top: 0;
+}
+
+.prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+/* Horizontal rule */
+.prose hr {
+  margin-block: 2.5rem;
+  border: 0;
+  border-top: 1px solid var(--faint);
+}
+
+/* Inline code & Shiki dual-theme blocks */
+.prose :not(pre) > code {
+  padding: 0.14em 0.42em;
+  border-radius: 5px;
+  border: 1px solid var(--faint);
+  background: var(--bg-elevated);
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  color: var(--ink-heading);
+}
+
+.prose .astro-code,
+.prose pre {
+  max-width: 100%;
+  margin-block: 1.65em;
+  padding: 1rem 1.2rem;
+  border-radius: 10px;
+  border: 1px solid var(--faint);
+  background-color: var(--bg-elevated) !important;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+.prose .astro-code code {
+  font-family: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+:root .astro-code,
+:root .astro-code span {
+  color: var(--shiki-dark) !important;
+}
+
+:root[data-theme='light'] .astro-code,
+:root[data-theme='light'] .astro-code span {
+  color: var(--shiki-light) !important;
+}
+
+/* Tables */
+.prose table {
+  width: 100%;
+  max-width: 100%;
+  margin-block: 1.65em;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.prose th,
+.prose td {
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--faint);
+  text-align: left;
+}
+
+.prose th {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom-color: var(--line-strong);
+}
+
+/* Media figures & breakout */
+.prose .media-figure {
+  margin: 1.85em 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.prose .media-image img,
+.prose img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--faint);
+  background: var(--bg-elevated);
+}
+
+.prose .media-video video {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  border-radius: 10px;
+  border: 1px solid var(--faint);
+  background: #000;
+}
+
+.prose .embed-frame {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: var(--embed-ratio, 16 / 9);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--faint);
+  background: var(--bg-elevated);
+}
+
+.prose .embed-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.prose .media-figure figcaption {
+  margin-top: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
