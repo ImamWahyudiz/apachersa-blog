@@ -61,10 +61,16 @@ export function resolvePostsForLang<T extends { id: string }>(
   return result;
 }
 
+export function withBase(path: string): string {
+  const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
+  const clean = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${clean}`;
+}
+
 export function homeHref(lang: Lang): string {
-  return lang === 'id' ? '/id/' : '/';
+  return withBase(lang === 'id' ? '/id/' : '/');
 }
 
 export function postHref(slug: string, lang: Lang): string {
-  return lang === 'id' ? `/id/posts/${slug}/` : `/posts/${slug}/`;
+  return withBase(lang === 'id' ? `/id/posts/${slug}/` : `/posts/${slug}/`);
 }

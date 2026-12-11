@@ -7,6 +7,7 @@ import satteriProseEnhancePlugin from './src/lib/markdown/rehype-prose-enhance.m
 // https://astro.build/config
 export default defineConfig({
   site: process.env.SITE_URL ?? 'https://blog.imamwahyudiz.my.id',
+  base: process.env.SITE_BASE ?? '/',
   markdown: {
     processor: satteri({
       mdastPlugins: [satteriMediaPlugin],

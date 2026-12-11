@@ -3,7 +3,7 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import '../styles/prose.css';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import { homeHref, UI, type Lang } from '../lib/i18n';
+import { homeHref, UI, withBase, type Lang } from '../lib/i18n';
 import { SITE } from '../site.config';
 
 interface Props {
@@ -54,7 +54,7 @@ const idUrl = new URL(idPath, siteOrigin).toString();
     <link rel="alternate" hreflang="en" href={enUrl} />
     <link rel="alternate" hreflang="id" href={idUrl} />
     <link rel="alternate" hreflang="x-default" href={enUrl} />
-    <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="sitemap" href={withBase('/sitemap.xml')} />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE.title} />
@@ -72,7 +72,7 @@ const idUrl = new URL(idPath, siteOrigin).toString();
 
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/x-icon" href={withBase('/favicon.ico')} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

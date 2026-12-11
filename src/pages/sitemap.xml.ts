@@ -4,7 +4,9 @@ import { parsePostId } from '../lib/i18n';
 import { SITE } from '../site.config';
 
 export const GET: APIRoute = async ({ site }) => {
-  const base = (site?.toString() ?? SITE.url).replace(/\/$/, '');
+  const origin = (site?.toString() ?? SITE.url).replace(/\/$/, '');
+  const basePath = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
+  const base = origin.endsWith(basePath) ? origin : `${origin}${basePath}`;
   const entries = await getCollection('posts');
 
   const slugs = new Map<string, Date>();
