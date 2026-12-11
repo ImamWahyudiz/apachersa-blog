@@ -187,6 +187,11 @@ const t = UI[lang];
       let ticking = false;
       const updateActive = () => {
         ticking = false;
+        const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+        if (atBottom) {
+          setActive(headings[headings.length - 1].id);
+          return;
+        }
         const offset = 110;
         let currentId = headings[0].id;
         for (const h of headings) {
