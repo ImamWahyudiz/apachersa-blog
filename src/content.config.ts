@@ -6,9 +6,8 @@ import { SITE } from './site.config';
 // Post sendiri: markdown lengkap, dirender di /posts/<id>
 const posts = defineCollection({
   loader: glob({
-    pattern: '**/*.md',
+    pattern: ['**/*.md', '!**/*.id.md'],
     base: './src/content/posts',
-    generateId: ({ entry }) => entry.replace(/\.md$/i, ''),
   }),
   schema: z.object({
     title: z.string(),

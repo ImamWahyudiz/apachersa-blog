@@ -1,4 +1,119 @@
 ---
-import HomeView from '../components/HomeView.astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { estimateReadingTime } from '../lib/reading-time';
+import { SITE } from '../site.config';
+
+const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
+const assetImages = import.meta.glob<{ default: { src: string } }>('/src/assets/**/*', { eager: true });
+
+function extractFirstImage(body: string | undefined): string | undefined {
+  if (!body) return undefined;
+  const imgRe = /!\[[^\]]*\]\(([^)\s"]+)(?:\s+"[^"]*")?\)/g;
+  for (const match of body.matchAll(imgRe)) {
+    const raw = match[1]?.trim();
+    if (!raw || /\.(mp4|webm|ogg)(?:[?#].*)?$/i.test(raw)) continue;
+    if (/^(https?:)?\/\//i.test(raw) || raw.startsWith('/')) return raw;
+    const normalized = raw.replace(/^(?:\.\.\/)+/, '/src/').replace(/^\.\//, '/src/');
+    const resolved = assetImages[normalized]?.default?.src;
+    if (resolved) return resolved;
+  }
+  return undefined;
+}
+
+const own = (await getCollection('posts')).map((p) => ({
+  ...p.data,
+  href: `${base}/posts/${p.id}/`,
+  source: '',
+  readingMinutes: estimateReadingTime(p.body),
+  image: extractFirstImage(p.body),
+}));
+
+const ext = (await getCollection('external')).map((p) => ({
+  ...p.data,
+  href: p.data.url,
+}));
+
+const all = [...own, ...ext].sort((a, b) => b.date.getTime() - a.date.getTime());
+const siteOrigin = (Astro.site?.toString() ?? SITE.url).replace(/\/$/, '');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: SITE.title,
+  description: SITE.description,
+  url: new URL(`${base}/`, siteOrigin).toString(),
+  inLanguage: 'en',
+  author: { '@type': 'Person', name: SITE.author, url: SITE.profileUrl },
+};
 ---
-<HomeView lang="en" />
+<BaseLayout title={SITE.title} description={SITE.description} wide={true} jsonLd={jsonLd}>
+  <section class="intro">
+    <div class="intro__copy">
+      <h1>{SITE.title}</h1>
+      <p class="lead">{SITE.description}</p>
+    </div>
+
+    <div class="intro__stats" aria-label="Post count">
+      <span>{all.length === 1 ? '1 post' : `${all.length} posts`}</span>
+    </div>
+  </section>
+
+  <section class="post-list" aria-label="Posts">
+    {
+      all.length > 0 ? (
+        all.map((p) => <PostCard {...p} />)
+      ) : (
+        <p class="empty">No posts published yet.</p>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 2rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .intro h1 {
+    font-size: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--ink-heading);
+  }
+
+  .lead {
+    margin-top: 0.75rem;
+    max-width: 60ch;
+    font-size: 1.04rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .intro__stats {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--faint);
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .empty {
+    padding-block: 2rem;
+    border-top: 1px solid var(--faint);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+</style>

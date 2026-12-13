@@ -3,15 +3,12 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import '../styles/prose.css';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import { homeHref, UI, withBase, type Lang } from '../lib/i18n';
 import { SITE } from '../site.config';
 
 interface Props {
   title: string;
   description?: string;
   wide?: boolean;
-  lang?: Lang;
-  altHref?: string;
   ogType?: 'website' | 'article';
   publishedTime?: Date;
   tags?: string[];
@@ -22,25 +19,18 @@ const {
   title,
   description = SITE.description,
   wide = false,
-  lang = 'en',
-  altHref,
   ogType = 'website',
   publishedTime,
   tags = [],
   jsonLd,
 } = Astro.props;
 
-const t = UI[lang];
-const otherLangHref = altHref ?? homeHref(lang === 'en' ? 'id' : 'en');
+const base = (import.meta.env.BASE_URL ?? '/').replace(/\/$/, '');
 const siteOrigin = (Astro.site?.toString() ?? SITE.url).replace(/\/$/, '');
 const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
-const enPath = lang === 'en' ? Astro.url.pathname : otherLangHref;
-const idPath = lang === 'id' ? Astro.url.pathname : otherLangHref;
-const enUrl = new URL(enPath, siteOrigin).toString();
-const idUrl = new URL(idPath, siteOrigin).toString();
 ---
 <!doctype html>
-<html lang={lang}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -51,18 +41,14 @@ const idUrl = new URL(idPath, siteOrigin).toString();
     <meta name="theme-color" content="#070b14" />
 
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" hreflang="en" href={enUrl} />
-    <link rel="alternate" hreflang="id" href={idUrl} />
-    <link rel="alternate" hreflang="x-default" href={enUrl} />
-    <link rel="sitemap" href={withBase('/sitemap.xml')} />
+    <link rel="sitemap" href={`${base}/sitemap.xml`} />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE.title} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:locale" content={lang === 'id' ? 'id_ID' : 'en_US'} />
-    <meta property="og:locale:alternate" content={lang === 'id' ? 'en_US' : 'id_ID'} />
+    <meta property="og:locale" content="en_US" />
     {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
     {tags.map((tag) => <meta property="article:tag" content={tag} />)}
 
@@ -72,7 +58,7 @@ const idUrl = new URL(idPath, siteOrigin).toString();
 
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
-    <link rel="icon" type="image/x-icon" href={withBase('/favicon.ico')} />
+    <link rel="icon" type="image/x-icon" href={`${base}/favicon.ico`} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -99,11 +85,11 @@ const idUrl = new URL(idPath, siteOrigin).toString();
 
     <header class="site-header">
       <div class:list={['container', wide && 'container--wide', 'site-header__inner']}>
-        <a href={homeHref(lang)} class="site-brand">
+        <a href={`${base}/`} class="site-brand">
           <span>{SITE.title}</span>
         </a>
 
-        <nav class="site-nav" aria-label={lang === 'id' ? 'Navigasi utama' : 'Main navigation'}>
+        <nav class="site-nav" aria-label="Main navigation">
           {
             SITE.profileUrl && (
               <a href={SITE.profileUrl} class="nav-link" target="_blank" rel="noopener noreferrer">
@@ -111,15 +97,7 @@ const idUrl = new URL(idPath, siteOrigin).toString();
               </a>
             )
           }
-          <a
-            href={otherLangHref}
-            class="nav-link lang-switch"
-            aria-label={lang === 'en' ? 'Ganti ke Bahasa Indonesia' : 'Switch to English'}
-            title={lang === 'en' ? 'Bahasa Indonesia' : 'English'}
-          >
-            {lang === 'en' ? 'ID' : 'EN'}
-          </a>
-          <ThemeToggle lang={lang} />
+          <ThemeToggle />
         </nav>
       </div>
     </header>
@@ -132,7 +110,7 @@ const idUrl = new URL(idPath, siteOrigin).toString();
       <div class:list={['container', wide && 'container--wide', 'site-footer__inner']}>
         <span>© {new Date().getFullYear()} {SITE.author}</span>
         <div class="site-nav">
-          <a href={homeHref(lang)}>{t.navPosts}</a>
+          <a href={`${base}/`}>Posts</a>
           {
             SITE.profileUrl && (
               <a href={SITE.profileUrl} target="_blank" rel="noopener noreferrer">

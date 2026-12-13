@@ -1,21 +1,9 @@
----
-import { UI, type Lang } from '../lib/i18n';
-
-interface Props {
-  lang?: Lang;
-}
-
-const { lang = 'en' } = Astro.props;
-const t = UI[lang];
----
 <button
   type="button"
   class="theme-toggle"
   data-theme-toggle
-  data-label-light={t.switchToLight}
-  data-label-dark={t.switchToDark}
-  aria-label={t.switchToLight}
-  title={t.switchToLight}
+  aria-label="Switch to light mode"
+  title="Switch to light mode"
 >
   <svg
     class="theme-toggle__icon theme-toggle__icon--sun"
@@ -88,12 +76,9 @@ const t = UI[lang];
     const btn = document.querySelector('[data-theme-toggle]');
     if (!btn) return;
 
-    const labelLight = btn.getAttribute('data-label-light') || 'Switch to light mode';
-    const labelDark = btn.getAttribute('data-label-dark') || 'Switch to dark mode';
-
     const syncLabel = (theme) => {
       const isLight = theme === 'light';
-      const label = isLight ? labelDark : labelLight;
+      const label = isLight ? 'Switch to dark mode' : 'Switch to light mode';
       btn.setAttribute('aria-label', label);
       btn.setAttribute('title', label);
       const meta = document.querySelector('meta[name="theme-color"]');

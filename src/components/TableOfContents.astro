@@ -1,6 +1,4 @@
 ---
-import { UI, type Lang } from '../lib/i18n';
-
 interface Heading {
   depth: number;
   slug: string;
@@ -10,17 +8,15 @@ interface Heading {
 interface Props {
   headings: Heading[];
   variant?: 'desktop' | 'mobile';
-  lang?: Lang;
 }
 
-const { headings, variant = 'desktop', lang = 'en' } = Astro.props;
+const { headings, variant = 'desktop' } = Astro.props;
 const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
-const t = UI[lang];
 ---
 {
   items.length > 0 && variant === 'desktop' && (
-    <aside class="toc-desktop" aria-label={t.toc}>
-      <p class="toc-title">{t.toc}</p>
+    <aside class="toc-desktop" aria-label="Contents">
+      <p class="toc-title">Contents</p>
       <nav class="toc-nav">
         <ul>
           {items.map((h) => (
@@ -40,10 +36,10 @@ const t = UI[lang];
   items.length > 0 && variant === 'mobile' && (
     <details class="toc-mobile">
       <summary class="toc-mobile__summary">
-        <span>{t.toc}</span>
-        <span class="toc-mobile__count">{t.sections(items.length)}</span>
+        <span>Contents</span>
+        <span class="toc-mobile__count">{items.length} {items.length === 1 ? 'section' : 'sections'}</span>
       </summary>
-      <nav class="toc-nav" aria-label={t.toc}>
+      <nav class="toc-nav" aria-label="Contents">
         <ul>
           {items.map((h) => (
             <li class:list={['toc-item', h.depth === 3 && 'toc-item--sub']}>
