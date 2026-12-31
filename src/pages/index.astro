@@ -30,13 +30,33 @@ const own = (await getCollection('posts')).map((p) => ({
   image: extractFirstImage(p.body),
 }));
 
-const ext = (await getCollection('external')).map((p) => ({
-  ...p.data,
-  href: p.data.url,
-}));
+const siteOrigin = (Astro.site?.toString() ?? SITE.url).replace(/\/$/, '');
+const siteHost = new URL(siteOrigin).hostname.toLowerCase().replace(/^www\./, '');
+const normalizeTitle = (title: string) => title.trim().toLowerCase().replace(/\s+/g, ' ');
+const ownTitles = new Set(own.map((p) => normalizeTitle(p.title)));
+
+// Lewati post eksternal yang sudah ada di blog ini (judul sama atau canonical mengarah ke blog ini)
+function isDuplicateExternal(post: { title: string; canonicalUrl?: string }): boolean {
+  if (ownTitles.has(normalizeTitle(post.title))) return true;
+  if (!post.canonicalUrl) return false;
+  try {
+    const parsed = new URL(post.canonicalUrl);
+    const hostMatches = parsed.hostname.toLowerCase().replace(/^www\./, '') === siteHost;
+    const baseMatches = !base || parsed.pathname === base || parsed.pathname.startsWith(`${base}/`);
+    return hostMatches && baseMatches;
+  } catch {
+    return false;
+  }
+}
+
+const ext = (await getCollection('external'))
+  .filter((p) => !isDuplicateExternal(p.data))
+  .map((p) => ({
+    ...p.data,
+    href: p.data.url,
+  }));
 
 const all = [...own, ...ext].sort((a, b) => b.date.getTime() - a.date.getTime());
-const siteOrigin = (Astro.site?.toString() ?? SITE.url).replace(/\/$/, '');
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Blog',
